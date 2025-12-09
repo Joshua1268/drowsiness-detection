@@ -1,0 +1,5 @@
+*.h5
+venv/
+split/
+.ipynb_checkpoints/
+project_data/
