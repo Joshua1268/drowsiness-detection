@@ -1,36 +1,22 @@
-# Drowsiness Detection
+# Drowsiness detection
 
-Système de détection de somnolence basé sur un réseau de neurones convolutif (CNN) et la détection de points du visage (dlib). Une alerte sonore est déclenchée lorsqu'une somnolence prolongée est détectée.
+Détection de somnolence en temps réel avec une webcam. Un CNN classe chaque œil comme ouvert ou fermé ; si les yeux restent fermés sur plusieurs images d'affilée, une alarme sonore se déclenche.
 
-## Contenu
+## Fonctionnement
 
-- `trainmodel.ipynb` : entraînement du modèle CNN
-- `prediction_cam.ipynb` : inférence en temps réel via webcam
-- `cnn_model.h5`, `my_model.h5` : poids des modèles entraînés
-- `shape_predictor_68_face_landmarks.dat` : prédicteur dlib des 68 points du visage
-- `alert.mp3` : son d'alerte
-- `dataset.npz` : jeu de données prétraité
+1. dlib détecte le visage, puis un classifieur Haar d'OpenCV localise les yeux.
+2. Chaque œil est passé au CNN (deux couches de convolution, entraîné avec Keras).
+3. Un score monte à chaque image où les yeux sont fermés et redescend sinon. Au-delà du seuil, l'alarme sonne. Un visage sans aucun œil détecté compte comme yeux fermés, ce qui arrive souvent quand ils le sont vraiment.
 
-## Prérequis
-
-- Python 3.x
-- OpenCV, dlib, TensorFlow/Keras, NumPy
-
-## Installation
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+Le modèle est entraîné sur `dataset.npz` : 1 452 images d'yeux, moitié ouverts, moitié fermés. Il atteint 94,8 % de précision sur le jeu de validation (20 %).
 
 ## Utilisation
 
-Lancer `prediction_cam.ipynb` pour la détection en temps réel, ou `trainmodel.ipynb` pour ré-entraîner le modèle.
+```bash
+pip install -r requirements.txt
+```
 
-## Auteur
+- `trainmodel.ipynb` entraîne le modèle et l'enregistre en `.h5`.
+- `prediction_cam.ipynb` lance la détection sur la webcam. Le nom du fichier `.h5` à charger se règle dans le notebook.
 
-**Josué Kouassi**
-*ML Engineer & AI Engineer*
-
-Email : josue.kouassi.ds@gmail.com
+L'alarme utilise les sons système de macOS (`afplay`).

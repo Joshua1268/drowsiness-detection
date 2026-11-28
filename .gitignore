@@ -3,3 +3,4 @@ venv/
 split/
 .ipynb_checkpoints/
 project_data/
+.DS_Store
